@@ -177,7 +177,7 @@ let mi=-1,last=null;
 for(const L of lines){if(!L||dash(L))continue;
 if(last&&(/^>/.test(L)||last.open)){last.detail.push(clean(L.replace(/^>\s*/,"")));continue}
 mi++;const d=lineDates(L,base),title=clean(d.rest).replace(/:$/,"").trim();
-if(!title||/^atividade normal$/i.test(title)){last=null;continue}
+if(!title){last=null;continue}
 let loc=locs.length==1?locs[0]:(locs[mi]||"");if(dash(loc))loc="";
 last={title,detail:[],loc,s:d.s,e:d.e,orgs:[org],open:/:\s*$/.test(clean(d.rest))};out.push(last)}};
 add(cols.obs,null,"geral");for(const k in cols.g)add(cols.g[k][0],cols.g[k][1],k)}
@@ -223,7 +223,7 @@ return`<li style="--c:${c}"><div class="bd"><b>${p.d}</b><small>${M3[p.m]}</smal
 :`<div class="em">Nenhum evento encontrado neste período.</div>`;
 $("cal").innerHTML=h}
 function renderNext(){const t=today();
-const n=S.evs.find(e=>e.e>=t&&!/sem atividade|f[eé]rias/i.test(e.title));
+const fut=S.evs.filter(e=>e.e>=t),n=fut.find(e=>!/^(atividade normal|sem atividade|f[eé]rias)$/i.test(e.title))||fut[0];
 $("nx").innerHTML=`<h2 class="up">Próximo evento</h2>`+(n?`<div class="ti">${esc(n.title)}</div><div class="dt">${rangeTxt(n.s,n.e)} · ${esc(orgLabel(n))}${n.loc?" · "+esc(n.loc):""}</div>`
 +`<span class="cd">${n.s<=t?"acontecendo agora":n.s-t==DAY?"amanhã":"em "+Math.round((n.s-t)/DAY)+" dias"}</span>`:`<div class="ti">Nenhum evento futuro na planilha.</div>`)}
 function renderFil(){$("fil").innerHTML=[["all","Todos","#2B1D17"],...ORD.map(k=>[k,ORG[k].n,ORG[k].c])].map(([k,n,c])=>`<button type="button" class="up" data-f="${k}" aria-pressed="${S.f==k}" style="--c:${c};--t:${ink(c)}">${n}</button>`).join("")}
